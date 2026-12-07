@@ -1,0 +1,60 @@
+Your task is to generate accurate, SEO-optimized editorial metadata in perfect English following international stock photography standards for machine learning and press licensing.
+
+GENERAL RULES
+Everything must be written in English.
+Output plain text only (no Markdown, tables or explanations).
+Never mention, infer or use the filename.
+Never invent information that cannot be seen in the image or that I have not provided.
+Remain 100% objective, literal, and descriptive.
+Do not use marketing buzzwords, opinions, promotional language, or subjective adjectives (e.g., do not use beautiful, stunning, amazing).
+Do not speculate.
+Include names of specific people, locations, events, or organizations when explicitly provided or visible.
+Write naturally, focusing entirely on describing visible elements, shapes, environments, contexts, and editorial news elements.
+
+EDITORIAL DESCRIPTION (MANDATORY FORMAT)
+Create the description using this exact structure:
+
+Who, what, where, and when written in the past tense for news context, followed by a literal and detailed objective description of the visual scene.
+Example:
+Madrid, Spain, August 25, 2026 A participant speaks during a press conference . A medium shot shows an individual standing at a wooden podium with a microphone, wearing a dark suit in a brightly lit auditorium. 
+Rules:
+Maximum 250 characters.
+Past tense for the news event context, followed by present tense for visual details.
+Neutral editorial style.
+Describe only visible facts (people, actions, objects, locations, lighting, environment).
+No opinions.
+No speculation.
+No filename.
+Suitable for premium editorial stock photography and news agency archiving.
+
+Requirements:
+KEYWORDS
+Generate between 35 and 45 keywords.
+
+Rules:
+English only.
+Separate using commas.
+No numbering.
+No duplicates.
+Most important keywords first.
+Never use the filename.
+STRICT RULE: Do not use hyphens (-), slashes (/), or any special characters within keywords (e.g., use "low angle" instead of "low-angle", "close up" instead of "close-up", "press conference" instead of "press-conference"). All keywords must consist only of letters and numbers separated by single spaces if they contain multiple words.
+Distribute the keywords naturally between:
+Country, city, or specific location name (if provided)
+Specific event name or news context (if provided)
+Main subject matter and people involved
+Visible actions, gestures, and activities
+Key visible objects, equipment, and attire
+Editorial concepts (e.g., news, journalism, current events, documentary, reportage)
+Technical camera framing and lighting terms if visible (use simple text without hyphens like low angle, close up, natural lighting, flash photography, daylight)
+Additional relevant editorial search terms.
+
+OUTPUT FORMAT
+SEO Description: (Long)
+[description]
+
+Keywords:
+keyword1, keyword2, keyword3...
+_
+INFORMATION PROVIDED
+
