@@ -2,7 +2,7 @@
 
 A Windows program that automatically writes **titles** and **tags** to the properties of JPG photos.
 
-For each photo in a folder, the program passes it to an AI model with vision that runs **on your own computer** (using [Ollama](https://ollama.com)), obtains a description and a list of keywords, saves them to the image, and moves the photo to another folder. The photos never leave your computer, and there are no API keys, fees, or costs.
+For each photo in a folder, the program passes it to an AI model with vision that runs **on your own computer** (using [Ollama](https://ollama.com)), obtains a description and a list of keywords, saves them to the image, and moves the photo to another folder. Images are processed locally through Ollama. The program does not upload photos to external AI services.
 
 ## What it does exactly
 
@@ -21,8 +21,7 @@ The data can be viewed in Windows Explorer: right-click on the photo → **Prope
 
 - Windows.
 - [Ollama](https://ollama.com) installed and open (icon in the system tray).
-- The downloaded model. From PowerShell or CMD, run the following command once:
-
+- The downloaded model. From PowerShell or CMD, run the following command once: 
 ``
 ollama pull gemma3:12b
 ``
@@ -71,22 +70,41 @@ Windows blocks the `.exe` file ("Windows protected your PC") | *More information
 
 ## For developers
 
-**Dependencies** (Python): `requests`, `piexif`. `tkinter` comes with Python.
+**Dependencies** 
+Python 3.x is required.
 
+Install the dependencies:
 ```
 python -m venv .venv
+```
+
+Activate the environment on Windows:
+```
 .venv\Scripts\activate
-pip install requests piexif pyinstaller
+```
+
+Install the project dependencies
+```
+pip install -r requirements.txt
+```
+
+**Runin from source**
+```
 python PhotoMeta/PhotoMetadata.py
+```
+
+**Building the executable**
+```
+pip install pyinstaller
 ```
 
 **Compile the executable**, from the project root and with the virtual environment enabled:
 
 ```
-pyinstaller --clean --onefile PhotoMeta/PhotoMetadata.py
+pyinstaller --clean --onefile PhotoMetadata.py
 ```
 
-The `.exe` file is placed in `dist/`. `--noconsole` is not used because the program displays its progress and messages in the console.
+The executable will be generated in the `dist/` directory. `--noconsole` is intentionally omitted because the application displays processing information and messages in the console.
 
 **Configuration** (constants at the beginning of `PhotoMetadata.py`):
 
