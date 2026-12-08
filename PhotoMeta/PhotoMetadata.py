@@ -1,5 +1,7 @@
+from asyncio import subprocess
 from datetime import datetime
 import sys
+import tempfile
 from tkinter import Tk, simpledialog
 from tkinter.filedialog import askdirectory
 import os
@@ -15,9 +17,13 @@ ApiUrl = "http://localhost:11434/api/chat"
 BaseDir = os.path.dirname(sys.executable) if getattr(sys, "frozen", False) else os.path.dirname(os.path.abspath(__file__))
 Log_file = os.path.join(BaseDir, "log_file.txt")
 Prompt_file = os.path.join(BaseDir, "prompt.txt")
+ExifToolPath = os.path.join(BaseDir, "exiftool.exe")
 
 def main():
     check_ollama()
+    if not os.path.exists(ExifToolPath):
+        exit_program("exiftool.exe not found next to the program.")
+
     Check_or_create_log()
     Check_or_create_prompt_file()
 
@@ -31,6 +37,7 @@ def main():
 
     process_images(origin_path, destination_path, location, date)
     exit_program("Processing completed.")
+    Write_to_log("Processing ended at: " + str(datetime.now()))
 
 
 def check_ollama():
@@ -118,20 +125,16 @@ def process_images(origin_path, destination_path, location, date):
                 re.DOTALL
             )
 
-            Write_to_log("Image processed: " + str(image_path) + "\nFull response: " + str(text))
+            Write_to_log("Image processed: " + str(image_path) + "\nFull response: \n" + str(text))
 
             if not decription or not keyword or not decription.group(1).strip() or not keyword.group(1).strip():
                 raise ValueError("Failed to extract description or keywords from the response.")
 
-            Write_to_log("\nDescription obtained: " + str(decription.group(1).strip()) + "\nKeywords obtained: " + str(keyword.group(1).strip()) + 
+            Write_to_log("\n************\nDescription obtained: " + str(decription.group(1).strip()) + "\nKeywords obtained: " + str(keyword.group(1).strip()) + 
                         "\n===============================================\n")
 
             # Save the metadata to the image
-            exif_dict = piexif.load(image_path)
-            exif_dict["0th"][piexif.ImageIFD.XPTitle] = decription.group(1).strip().encode('UTF-16LE')
-            exif_dict["0th"][piexif.ImageIFD.XPKeywords] = keyword.group(1).strip().replace(",", ";").encode('UTF-16LE')
-            exif_bytes = piexif.dump(exif_dict)
-            piexif.insert(exif_bytes, image_path)
+            write_metadata(image_path, decription.group(1).strip(), keyword.group(1).split(","))
 
             shutil.move(image_path, os.path.join(destination_path, image)) # Move the processed image to the destination folder
             print("Image processed successfully")
@@ -150,6 +153,42 @@ def process_images(origin_path, destination_path, location, date):
     if exceptions:
         print("Some images could not be processed. Check the log file for details.")
 
+
+def write_metadata(image_path, description, keywords):
+    description = " ".join(description.split())
+    keywords = [k.strip() for k in keywords if k.strip()]
+
+    args = ["-overwrite_original", "-m",
+            # vacía lo antiguo
+            "-IPTC:Keywords=", "-XMP-dc:Subject=", "-XMP-lr:HierarchicalSubject=",
+            "-IPTC:ObjectName=", "-XMP-dc:Title=", "-XMP-dc:Description=",
+            "-IPTC:Caption-Abstract="]
+    for k in keywords:
+        args += [f"-IPTC:Keywords={k}", f"-XMP-dc:Subject={k}"]
+    args += [
+        f"-EXIF:XPKeywords={'; '.join(keywords)}",
+        f"-EXIF:XPTitle={description}",
+        f"-XMP-dc:Title={description}",
+        f"-EXIF:XPSubject={description}",
+        f"-XMP-dc:Description={description}",
+        f"-IPTC:Caption-Abstract={description[:2000]}",
+        image_path,
+    ]
+
+    with tempfile.NamedTemporaryFile("w", suffix=".txt", delete=False, encoding="utf-8") as f:
+        f.write("\n".join(args))
+        argfile = f.name
+    try:
+        result = subprocess.run(
+            [ExifToolPath, "-charset", "utf8", "-charset", "filename=utf8", "-@", argfile],
+            capture_output=True, text=True, encoding="utf-8")
+    finally:
+        os.remove(argfile)
+
+    Write_to_log("ExifTool: " + result.stdout.strip() + " " + result.stderr.strip())
+    if "1 image files updated" not in result.stdout:
+        raise ValueError(f"ExifTool failed: {result.stdout} {result.stderr}")
+    
 
 class ApiError(Exception):
     def __init__(self, code, message):
