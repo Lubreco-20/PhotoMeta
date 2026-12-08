@@ -1,11 +1,10 @@
-from asyncio import subprocess
+import subprocess
 from datetime import datetime
 import sys
 import tempfile
 from tkinter import Tk, simpledialog
 from tkinter.filedialog import askdirectory
 import os
-import piexif
 import shutil
 import re
 import requests
@@ -36,8 +35,8 @@ def main():
             exit_program("Origin and destination paths are required to proceed.")
 
     process_images(origin_path, destination_path, location, date)
-    exit_program("Processing completed.")
     Write_to_log("Processing ended at: " + str(datetime.now()))
+    exit_program("Processing completed.")
 
 
 def check_ollama():
